@@ -9208,4 +9208,194 @@
       });
     })();
   </script>
+  <style id="saylen-mobile-100-centered-fix-104">
+    /* 1. ITAGO ANG LAHAT NG ADMIN FORMS PAG NAKA-LOCK / GUEST MODE */
+    body:not(.is-admin) .inline-admin-form,
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+
+    /* 2. MOBILE VIEWPORT FIX (CELLPHONE): PANTAY NA PANTAY AT NAKAGITNA LAHAT */
+    @media (max-width: 860px) {
+      /* CLEAN MOBILE HEADER + HAMBURGER MENU (WALANG PUTOL NA "MEM") */
+      .top-nav {
+        padding: 0.85rem 1.1rem !important;
+      }
+      .top-nav .nav-links {
+        display: none !important;
+      }
+      .top-nav.mob-menu-open .nav-links {
+        display: flex !important;
+        flex-direction: column !important;
+        position: fixed !important;
+        top: 60px !important;
+        left: 0 !important;
+        right: 0 !important;
+        background: var(--bg-glass) !important;
+        backdrop-filter: blur(20px) !important;
+        padding: 1.25rem 1.5rem !important;
+        gap: 0.9rem !important;
+        border-bottom: 1px solid var(--border) !important;
+        z-index: 999 !important;
+      }
+
+      /* CENTERED MOBILE HERO STACK (WALANG TABINGI O NAPUPUTOL SA TAAS) */
+      .jeolee-hero {
+        min-height: 100svh !important;
+        padding: 5.2rem 1.25rem 4.5rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center !important;
+      }
+      .hero-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 0.85rem !important;
+      }
+      .hero-left-col, .hero-right-col {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        text-align: center !important;
+        position: static !important;
+        padding: 0 !important;
+      }
+      #heroTopKicker {
+        font-size: 0.65rem !important;
+        letter-spacing: 0.28em !important;
+        margin: 0 auto 0.25rem !important;
+        text-align: center !important;
+        justify-content: center !important;
+      }
+      #heroTopKicker::before { display: none !important; }
+      .giant-mask {
+        margin: 0.15rem auto 0.35rem !important;
+        width: 100% !important;
+        text-align: center !important;
+      }
+      .giant-mask .hero-giant {
+        font-size: clamp(2.85rem, 12.5vw, 4.2rem) !important;
+        line-height: 1 !important;
+        transform: none !important;
+        text-align: center !important;
+      }
+      #heroBottomItalic {
+        font-size: 1.45rem !important;
+        margin: 0 auto 0.75rem !important;
+        text-align: center !important;
+      }
+      #heroCardFrame {
+        width: 235px !important;
+        max-width: 72vw !important;
+        height: 265px !important;
+        max-height: 265px !important;
+        margin: 0 auto 0.85rem !important;
+        border-radius: 8px !important;
+      }
+      #heroRightDesc {
+        width: 100% !important;
+        max-width: 310px !important;
+        margin: 0 auto 1rem !important;
+        text-align: center !important;
+        font-size: 0.86rem !important;
+        line-height: 1.5 !important;
+      }
+      .hero-right-col > div:last-child {
+        position: static !important;
+        width: 100% !important;
+        max-width: 250px !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0.55rem !important;
+      }
+      .hero-right-col > div:last-child button {
+        width: 100% !important;
+        justify-content: center !important;
+        margin: 0 !important;
+      }
+      #heroDotsNav {
+        position: static !important;
+        margin: 1rem auto 0 !important;
+        justify-content: center !important;
+      }
+      .scroll-cue { display: none !important; }
+    }
+  </style>
+
+  <script id="saylen-mobile-hamburger-script-104">
+    (function() {
+      const topNav = document.querySelector(".top-nav");
+      const rightActions = topNav?.querySelector("div:last-child");
+      if (topNav && rightActions && !document.getElementById("mobMenuBtn")) {
+        const menuBtn = document.createElement("button");
+        menuBtn.id = "mobMenuBtn";
+        menuBtn.type = "button";
+        menuBtn.className = "btn-icon";
+        menuBtn.innerHTML = "☰";
+        menuBtn.style.display = window.innerWidth <= 860 ? "inline-flex" : "none";
+        menuBtn.onclick = () => topNav.classList.toggle("mob-menu-open");
+        rightActions.appendChild(menuBtn);
+
+        window.addEventListener("resize", () => {
+          menuBtn.style.display = window.innerWidth <= 860 ? "inline-flex" : "none";
+          if (window.innerWidth > 860) topNav.classList.remove("mob-menu-open");
+        });
+
+        // Isara ang mobile menu pag pinindot ang link
+        topNav.querySelectorAll(".nav-links a").forEach(a => {
+          a.addEventListener("click", () => topNav.classList.remove("mob-menu-open"));
+        });
+      }
+    })();
+  </script>
+  <script id="saylen-tjxkz-palagi-live-105">
+    (function() {
+      const PALAGI_LIVE_ID = "fu9yk7gCTbc";
+
+      function setPalagiLive(unmuteNow) {
+        const player = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = "PALAGI — TJxKZ | LIVE SESSIONS";
+
+        if (typeof playlist !== "undefined" && Array.isArray(playlist) && playlist.length > 0) {
+          playlist[0].ytId = PALAGI_LIVE_ID;
+          playlist[0].title = "PALAGI — TJxKZ | LIVE SESSIONS";
+        }
+
+        if (player) {
+          const muteVal = unmuteNow ? "0" : "1";
+          player.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          player.src = `https://youtube.com{PALAGI_LIVE_ID}?autoplay=1&mute=${muteVal}&loop=1&playlist=${PALAGI_LIVE_ID}&controls=1&rel=0`;
+        }
+        if (disc) disc.classList.add("playing");
+      }
+
+      // 1. I-load agad ang PALAGI - TJxKZ | LIVE SESSIONS
+      setPalagiLive(false);
+      setTimeout(() => setPalagiLive(false), 600);
+
+      // 2. Agad na i-unmute nang may tunog sa unang tap/click sa screen
+      let soundOn = false;
+      function unmuteOnTap() {
+        if (soundOn) return;
+        soundOn = true;
+        setPalagiLive(true);
+      }
+
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.addEventListener(evt, unmuteOnTap, { once: true, capture: true });
+      });
+    })();
+  </script>
 </html>
