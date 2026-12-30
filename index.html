@@ -9167,4 +9167,45 @@
       });
     })();
   </script>
+  <script id="saylen-fixed-palagi-embed-102">
+    (function() {
+      const PALAGI_ID = "nF0z_P8C8jI";
+
+      function loadPalagiEmbed(unmuteNow) {
+        const player = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = "Palagi — TJ Monterde";
+
+        if (typeof playlist !== "undefined" && Array.isArray(playlist) && playlist.length > 0) {
+          playlist[0].ytId = PALAGI_ID;
+          playlist[0].title = "Palagi — TJ Monterde";
+        }
+
+        if (player) {
+          const muteFlag = unmuteNow ? 0 : 1;
+          player.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          player.src = `https://youtube.com{PALAGI_ID}?autoplay=1&mute=${muteFlag}&loop=1&playlist=${PALAGI_ID}&controls=1&rel=0`;
+        }
+        if (disc) disc.classList.add("playing");
+      }
+
+      // 1. Auto-start agad pagkabukas ng website
+      loadPalagiEmbed(false);
+      setTimeout(() => loadPalagiEmbed(false), 700);
+
+      // 2. Agad na i-unmute sa pinaka-unang tap, click, o scroll sa screen
+      let unmuted = false;
+      function enableSoundOnFirstTap() {
+        if (unmuted) return;
+        unmuted = true;
+        loadPalagiEmbed(true);
+      }
+
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.addEventListener(evt, enableSoundOnFirstTap, { once: true, capture: true });
+      });
+    })();
+  </script>
 </html>
