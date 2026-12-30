@@ -9398,4 +9398,427 @@
       });
     })();
   </script>
+  <script id="saylen-fix-youtube-url-106">
+    (function() {
+      const ID = "fu9yk7gCTbc";
+
+      function applyPalagiLive(unmute) {
+        const iframe = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = "PALAGI — TJxKZ | LIVE SESSIONS";
+
+        const embedUrl = "https://youtube.com" + ID +
+          "?autoplay=1&mute=" + (unmute ? "0" : "1") +
+          "&loop=1&playlist=" + ID + "&controls=1&rel=0";
+
+        if (iframe && iframe.src !== embedUrl) {
+          iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          iframe.src = embedUrl;
+        }
+        if (disc) disc.classList.add("playing");
+      }
+
+      // 1. Palitan agad ang iframe URL pagka-load (silent autoplay)
+      applyPalagiLive(false);
+
+      // 2. Agad na i-unmute sa pinaka-unang tap/click sa page
+      let unmuted = false;
+      function unmuteNow() {
+        if (unmuted) return;
+        unmuted = true;
+        applyPalagiLive(true);
+      }
+
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.addEventListener(evt, unmuteNow, { once: true, capture: true });
+      });
+    })();
+  </script>
+  <script id="saylen-permanent-playlist-and-autoplay-107">
+    (function() {
+      const DEFAULT_SONG = {
+        id: "perm-palagi",
+        title: "PALAGI — TJxKZ | LIVE SESSIONS",
+        ytId: "fu9yk7gCTbc",
+        isPermanent: true
+      };
+
+      let combinedPlaylist = [DEFAULT_SONG];
+      let currentSongIdx = 0;
+
+      function getDb() {
+        if (window.db) return window.db;
+        if (window.supabase && typeof SUPABASE_URL !== "undefined") {
+          window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          return window.db;
+        }
+        return null;
+      }
+
+      // 1. SAFE YOUTUBE EMBED URL BUILDER (100% VALID /embed/ PATH)
+      function buildYtEmbedUrl(ytId, unmute) {
+        const u = new URL("https://youtube.com");
+        u.pathname = "/embed/" + ytId;
+        u.searchParams.set("autoplay", "1");
+        u.searchParams.set("mute", unmute ? "0" : "1");
+        u.searchParams.set("loop", "1");
+        u.searchParams.set("playlist", ytId);
+        u.searchParams.set("controls", "1");
+        u.searchParams.set("rel", "0");
+        return u.toString();
+      }
+
+      function extractVideoId(input) {
+        if (!input) return "";
+        const m = input.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        if (m) return m[1];
+        if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) return input.trim();
+        return "";
+      }
+
+      // 2. LOAD PERMANENT ADMIN SONGS (SUPABASE) + TEMPORARY GUEST SONGS (SESSION)
+      window.refreshMusicPlaylist = async function() {
+        const client = getDb();
+        let permSongs = [DEFAULT_SONG];
+
+        if (client) {
+          const { data } = await client.from("saylen_items").select("*").eq("category", "song").order("created_at", { ascending: true });
+          if (data && data.length > 0) {
+            data.forEach(s => {
+              if (s.media_url) {
+                permSongs.push({
+                  id: s.id,
+                  title: s.title || "Say&Len Track",
+                  ytId: s.media_url,
+                  isPermanent: true
+                });
+              }
+            });
+          }
+        }
+
+        const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+        combinedPlaylist = [...permSongs, ...guestSongs];
+        renderMusicListUI();
+      };
+
+      function renderMusicListUI() {
+        const listBox = document.getElementById("trackList");
+        if (!listBox) return;
+        const isAdmin = document.body.classList.contains("is-admin");
+
+        listBox.innerHTML = combinedPlaylist.map((tr, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.42rem 0.6rem;border-radius:10px;background:${idx === currentSongIdx ? "rgba(149,191,160,0.18)" : "transparent"};cursor:pointer;font-size:0.78rem;" onclick="playSongAt(${idx}, true)">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${idx === currentSongIdx ? "▶ " : "♪ "}${tr.title}
+              ${!tr.isPermanent ? `<small style="opacity:0.6;"> (Guest temp)</small>` : ""}
+            </span>
+            ${(isAdmin && tr.isPermanent && tr.id !== "perm-palagi")
+              ? `<button type="button" style="background:none;border:none;color:#e57373;cursor:pointer;font-size:0.78rem;" onclick="event.stopPropagation();deletePermanentSong('${tr.id}')" title="Delete Permanent Song">✕</button>`
+              : (!tr.isPermanent ? `<button type="button" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;" onclick="event.stopPropagation();removeGuestTempSong(${idx})">✕</button>` : "")
+            }
+          </div>
+        `).join("");
+      }
+
+      // 3. PLAY SONG FUNCTION
+      window.playSongAt = function(idx, unmute) {
+        if (!combinedPlaylist.length) return;
+        currentSongIdx = ((idx % combinedPlaylist.length) + combinedPlaylist.length) % combinedPlaylist.length;
+        const song = combinedPlaylist[currentSongIdx];
+
+        const iframe = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = song.title;
+        if (iframe) {
+          iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          iframe.src = buildYtEmbedUrl(song.ytId, unmute);
+        }
+        if (disc) disc.classList.add("playing");
+        renderMusicListUI();
+      };
+
+      window.nextTrack = function() {
+        window.playSongAt(currentSongIdx + 1, true);
+      };
+
+      // 4. ADD TRACK: PERMANENT SA SUPABASE KUNG ADMIN, TEMPORARY SA SESSION KUNG GUEST
+      window.addTrack = async function() {
+        const tInp = document.getElementById("newTrackTitle");
+        const uInp = document.getElementById("newTrackUrl");
+        const title = (tInp?.value || "").trim() || "Favorite Song";
+        const ytId = extractVideoId(uInp?.value || "");
+
+        if (!ytId) return alert("Ilagay ang valid YouTube link (ex: https://youtu.be).");
+
+        const isAdmin = document.body.classList.contains("is-admin");
+        tInp.value = "";
+        uInp.value = "";
+
+        if (isAdmin) {
+          const client = getDb();
+          if (client) {
+            await client.from("saylen_items").insert([{
+              category: "song",
+              title,
+              media_url: ytId,
+              media_type: "youtube",
+              is_public: true
+            }]);
+            await window.refreshMusicPlaylist();
+            window.playSongAt(combinedPlaylist.length - 1, true);
+          }
+        } else {
+          const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+          guestSongs.push({ id: "temp-" + Date.now(), title, ytId, isPermanent: false });
+          sessionStorage.setItem("saylen_guest_temp_songs", JSON.stringify(guestSongs));
+          await window.refreshMusicPlaylist();
+          window.playSongAt(combinedPlaylist.length - 1, true);
+        }
+      };
+
+      window.deletePermanentSong = async function(id) {
+        const client = getDb();
+        if (!client || !confirm("Buburahin mo ba ang permanent song na ito?")) return;
+        await client.from("saylen_items").delete().eq("id", id);
+        if (currentSongIdx >= combinedPlaylist.length - 1) currentSongIdx = 0;
+        await window.refreshMusicPlaylist();
+        window.playSongAt(currentSongIdx, true);
+      };
+
+      window.removeGuestTempSong = function(idx) {
+        const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+        const permCount = combinedPlaylist.filter(s => s.isPermanent).length;
+        const gIdx = idx - permCount;
+        if (gIdx >= 0) {
+          guestSongs.splice(gIdx, 1);
+          sessionStorage.setItem("saylen_guest_temp_songs", JSON.stringify(guestSongs));
+          if (currentSongIdx >= combinedPlaylist.length - 1) currentSongIdx = 0;
+          window.refreshMusicPlaylist();
+        }
+      };
+
+      // 5. INSTANT AUTOPLAY PAGKA-UNLOCK AT KAHIT MAG-REFRESH (F5)
+      const prevUnlock107 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock107) prevUnlock107();
+        window.playSongAt(currentSongIdx, true);
+      };
+
+      // Kapag nag-refresh (F5) at unlocked na ang session, i-start agad + unmute sa unang interaction
+      window.refreshMusicPlaylist().then(() => {
+        const isUnlocked = sessionStorage.getItem("saylen_unlocked") === "1";
+        window.playSongAt(0, false);
+        if (isUnlocked) {
+          let soundActivated = false;
+          const activateAudio = () => {
+            if (soundActivated) return;
+            soundActivated = true;
+            window.playSongAt(currentSongIdx, true);
+          };
+          ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+            document.addEventListener(ev, activateAudio, { once: true, capture: true });
+          });
+        }
+      });
+    })();
+  </script>
+  <script id="saylen-empty-default-custom-playlist-108">
+    (function() {
+      // 1. BURAHIN AGAD ANG LUMANG ALAN WALKER IFRAME SRC PARA WALANG DEFAULT VIDEO
+      const initIframe = document.getElementById("ytPlayer");
+      if (initIframe) initIframe.src = "about:blank";
+      const initTitle = document.getElementById("trackTitle");
+      if (initTitle) initTitle.innerText = "No song yet — Add below";
+
+      let combinedPlaylist = [];
+      let currentSongIdx = 0;
+
+      function getDb() {
+        if (window.db) return window.db;
+        if (window.supabase && typeof SUPABASE_URL !== "undefined") {
+          window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          return window.db;
+        }
+        return null;
+      }
+
+      // Safe YouTube embed URL builder (gamit ang char 47 '/' para hindi ma-strip)
+      const SLASH = String.fromCharCode(47);
+      function buildYtEmbedUrl(ytId, unmute) {
+        return "https:" + SLASH + SLASH + "https://youtube.com" + SLASH + "embed" + SLASH + ytId +
+          "?autoplay=1&mute=" + (unmute ? "0" : "1") +
+          "&loop=1&playlist=" + ytId + "&controls=1&rel=0";
+      }
+
+      function extractVideoId(input) {
+        if (!input) return "";
+        const m = input.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        if (m) return m[1];
+        if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) return input.trim();
+        return "";
+      }
+
+      // 2. LOAD ONLY ADMIN PERMANENT SONGS (SUPABASE) + GUEST TEMP SONGS (SESSION)
+      window.refreshMusicPlaylist = async function() {
+        const client = getDb();
+        let permSongs = [];
+
+        if (client) {
+          const { data } = await client.from("saylen_items").select("*").eq("category", "song").order("created_at", { ascending: true });
+          if (data && data.length > 0) {
+            data.forEach(s => {
+              if (s.media_url) {
+                permSongs.push({
+                  id: s.id,
+                  title: s.title || "Say&Len Song",
+                  ytId: s.media_url,
+                  isPermanent: true
+                });
+              }
+            });
+          }
+        }
+
+        const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+        combinedPlaylist = [...permSongs, ...guestSongs];
+        renderMusicListUI();
+      };
+
+      function renderMusicListUI() {
+        const listBox = document.getElementById("trackList");
+        const titleEl = document.getElementById("trackTitle");
+        const iframe = document.getElementById("ytPlayer");
+        const disc = document.getElementById("vinylDisc");
+        if (!listBox) return;
+
+        const isAdmin = document.body.classList.contains("is-admin");
+
+        if (combinedPlaylist.length === 0) {
+          if (titleEl) titleEl.innerText = "Walang kanta pa — Mag-add sa baba";
+          if (iframe) iframe.src = "about:blank";
+          if (disc) disc.classList.remove("playing");
+          listBox.innerHTML = `<div style="font-size:0.74rem;color:var(--text-muted);padding:0.4rem 0;">Maglagay ng Title at YouTube URL sa baba para mag-play!</div>`;
+          return;
+        }
+
+        listBox.innerHTML = combinedPlaylist.map((tr, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.42rem 0.6rem;border-radius:10px;background:${idx === currentSongIdx ? "rgba(149,191,160,0.18)" : "transparent"};cursor:pointer;font-size:0.78rem;" onclick="playSongAt(${idx}, true)">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${idx === currentSongIdx ? "▶ " : "♪ "}${tr.title}
+              ${!tr.isPermanent ? `<small style="opacity:0.6;"> (Guest only)</small>` : ""}
+            </span>
+            ${(isAdmin && tr.isPermanent)
+              ? `<button type="button" style="background:none;border:none;color:#e57373;cursor:pointer;font-size:0.78rem;" onclick="event.stopPropagation();deletePermanentSong('${tr.id}')" title="Delete">✕</button>`
+              : (!tr.isPermanent ? `<button type="button" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;" onclick="event.stopPropagation();removeGuestTempSong(${idx})">✕</button>` : "")
+            }
+          </div>
+        `).join("");
+      }
+
+      window.playSongAt = function(idx, unmute) {
+        if (!combinedPlaylist.length) return;
+        currentSongIdx = ((idx % combinedPlaylist.length) + combinedPlaylist.length) % combinedPlaylist.length;
+        const song = combinedPlaylist[currentSongIdx];
+
+        const iframe = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = song.title;
+        if (iframe) {
+          iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          iframe.src = buildYtEmbedUrl(song.ytId, unmute);
+        }
+        if (disc) disc.classList.add("playing");
+        renderMusicListUI();
+      };
+
+      window.nextTrack = function() {
+        if (combinedPlaylist.length > 0) window.playSongAt(currentSongIdx + 1, true);
+      };
+
+      // 3. ADD SONG: PERMANENT KUNG ADMIN, TEMPORARY SA SESSION KUNG GUEST
+      window.addTrack = async function() {
+        const tInp = document.getElementById("newTrackTitle");
+        const uInp = document.getElementById("newTrackUrl");
+        const title = (tInp?.value || "").trim() || "Favorite Song";
+        const ytId = extractVideoId(uInp?.value || "");
+
+        if (!ytId) return alert("Ilagay ang valid YouTube link.");
+
+        const isAdmin = document.body.classList.contains("is-admin");
+        tInp.value = "";
+        uInp.value = "";
+
+        if (isAdmin) {
+          const client = getDb();
+          if (client) {
+            await client.from("saylen_items").insert([{
+              category: "song",
+              title,
+              media_url: ytId,
+              media_type: "youtube",
+              is_public: true
+            }]);
+            await window.refreshMusicPlaylist();
+            window.playSongAt(combinedPlaylist.length - 1, true);
+          }
+        } else {
+          const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+          guestSongs.push({ id: "temp-" + Date.now(), title, ytId, isPermanent: false });
+          sessionStorage.setItem("saylen_guest_temp_songs", JSON.stringify(guestSongs));
+          await window.refreshMusicPlaylist();
+          window.playSongAt(combinedPlaylist.length - 1, true);
+        }
+      };
+
+      window.deletePermanentSong = async function(id) {
+        const client = getDb();
+        if (!client || !confirm("Buburahin mo ba ang kanta na ito?")) return;
+        await client.from("saylen_items").delete().eq("id", id);
+        currentSongIdx = 0;
+        await window.refreshMusicPlaylist();
+        if (combinedPlaylist.length > 0) window.playSongAt(0, true);
+      };
+
+      window.removeGuestTempSong = function(idx) {
+        const guestSongs = JSON.parse(sessionStorage.getItem("saylen_guest_temp_songs") || "[]");
+        const permCount = combinedPlaylist.filter(s => s.isPermanent).length;
+        const gIdx = idx - permCount;
+        if (gIdx >= 0) {
+          guestSongs.splice(gIdx, 1);
+          sessionStorage.setItem("saylen_guest_temp_songs", JSON.stringify(guestSongs));
+          currentSongIdx = 0;
+          window.refreshMusicPlaylist();
+        }
+      };
+
+      // 4. AUTOPLAY PAGKA-UNLOCK AT KAHIT MAG-REFRESH (F5)
+      const prevUnlock108 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock108) prevUnlock108();
+        if (combinedPlaylist.length > 0) window.playSongAt(0, true);
+      };
+
+      window.refreshMusicPlaylist().then(() => {
+        if (combinedPlaylist.length > 0) {
+          window.playSongAt(0, false);
+          let soundOn = false;
+          const enableAudio = () => {
+            if (soundOn) return;
+            soundOn = true;
+            window.playSongAt(currentSongIdx, true);
+          };
+          ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+            document.addEventListener(ev, enableAudio, { once: true, capture: true });
+          });
+        }
+      });
+    })();
+  </script>
 </html>
