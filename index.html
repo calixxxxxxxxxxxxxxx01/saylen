@@ -9121,4 +9121,50 @@
       background: #efe4e8 !important;
     }
   </style>
+  <script id="saylen-force-palagi-tj-monterde-101">
+    (function() {
+      // Official TJ Monterde - Palagi YouTube Video ID
+      const REAL_PALAGI_ID = "x8T_y7l3t9w";
+
+      function setPalagiPlayer(autoPlay) {
+        const player = document.getElementById("ytPlayer");
+        const titleEl = document.getElementById("trackTitle");
+        const disc = document.getElementById("vinylDisc");
+
+        if (titleEl) titleEl.innerText = "Palagi — TJ Monterde";
+
+        // I-update ang playlist array sa memory
+        if (typeof playlist !== "undefined" && Array.isArray(playlist) && playlist.length > 0) {
+          playlist[0].ytId = REAL_PALAGI_ID;
+          playlist[0].title = "Palagi — TJ Monterde";
+        }
+
+        if (player) {
+          const targetUrl = `https://youtube.com{REAL_PALAGI_ID}?autoplay=${autoPlay ? 1 : 0}&loop=1&playlist=${REAL_PALAGI_ID}&enablejsapi=1`;
+          if (!player.src.includes(REAL_PALAGI_ID) || autoPlay) {
+            player.src = targetUrl;
+          }
+        }
+        if (autoPlay && disc) {
+          disc.classList.add("playing");
+        }
+      }
+
+      // 1. Agad na palitan ang Alan Walker video ng Palagi - TJ Monterde pagka-load
+      setPalagiPlayer(false);
+      setTimeout(() => setPalagiPlayer(false), 800);
+
+      // 2. Auto-play nang may tunog sa pinaka-unang tap, click, o scroll sa screen!
+      let started = false;
+      function triggerFirstInteractionPlay() {
+        if (started) return;
+        started = true;
+        setPalagiPlayer(true);
+      }
+
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+        document.addEventListener(evt, triggerFirstInteractionPlay, { once: true, capture: true });
+      });
+    })();
+  </script>
 </html>
