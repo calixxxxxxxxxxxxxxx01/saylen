@@ -9960,4 +9960,123 @@
       });
     })();
   </script>
+  <style id="saylen-jeolee-header-font-and-smooth-mobile-111">
+    /* 1. EKSAKTONG JEOLEE HEADER FONT SIZE & WEIGHT (IMAGE_CRIIFT STYLE) */
+    .top-nav .nav-links {
+      gap: 1.75rem !important;
+    }
+    .top-nav .nav-links a,
+    [data-theme="light"] .top-nav .nav-links a,
+    [data-theme="dark"] .top-nav .nav-links a {
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-size: 0.65rem !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.28em !important;
+      text-transform: uppercase !important;
+      opacity: 0.85 !important;
+    }
+    .top-nav .nav-links a:hover {
+      opacity: 1 !important;
+    }
+    .top-nav .brand-spaced {
+      font-size: 0.92rem !important;
+      font-weight: 500 !important;
+      letter-spacing: 0.34em !important;
+    }
+
+    /* 2. ZERO-LAG 60FPS MOBILE HERO SWIPE (GPU ACCELERATED) */
+    @media (max-width: 860px) {
+      #heroBgBlur {
+        filter: blur(10px) brightness(0.52) !important;
+        will-change: transform, opacity;
+        transform: translateZ(0);
+      }
+      #heroCardFrame, #heroTopKicker, #heroBottomItalic, #heroRightDesc {
+        will-change: transform, opacity;
+      }
+      .rtl-exit #heroBgBlur,
+      .rtl-enter #heroBgBlur {
+        animation: none !important;
+        transition: opacity 0.45s ease !important;
+      }
+    }
+  </style>
+
+  <script id="saylen-true-yt-api-autoplay-111">
+    (function() {
+      const SLASH = String.fromCharCode(47);
+      const API_SRC = "https:" + SLASH + SLASH + "https://youtube.com" + SLASH + "iframe_api";
+      let ytPlayerObj = null;
+      let isYtReady = false;
+      let wantPlayNow = false;
+
+      // 1. I-LOAD ANG OFFICIAL YOUTUBE IFRAME API
+      if (!document.querySelector('script[src*="iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = API_SRC;
+        document.head.appendChild(tag);
+      }
+
+      // Siguraduhing may enablejsapi=1 at origin sa ytPlayer iframe
+      const iframe = document.getElementById("ytPlayer");
+      if (iframe && iframe.src && !iframe.src.includes("enablejsapi=1")) {
+        const sep = iframe.src.includes("?") ? "&" : "?";
+        iframe.src = iframe.src + sep + "enablejsapi=1&playsinline=1";
+      }
+
+      window.onYouTubeIframeAPIReady = function() {
+        if (!document.getElementById("ytPlayer")) return;
+        ytPlayerObj = new YT.Player("ytPlayer", {
+          events: {
+            onReady: function(event) {
+              isYtReady = true;
+              if (wantPlayNow || sessionStorage.getItem("saylen_unlocked") === "1") {
+                event.target.unMute();
+                event.target.setVolume(100);
+                event.target.playVideo();
+                document.getElementById("vinylDisc")?.classList.add("playing");
+              }
+            },
+            onStateChange: function(event) {
+              const disc = document.getElementById("vinylDisc");
+              if (event.data === 1 && disc) disc.classList.add("playing");
+              if (event.data === 2 && disc) disc.classList.remove("playing");
+            }
+          }
+        });
+      };
+
+      function triggerYtPlay() {
+        wantPlayNow = true;
+        const disc = document.getElementById("vinylDisc");
+        if (disc) disc.classList.add("playing");
+
+        if (isYtReady && ytPlayerObj && typeof ytPlayerObj.playVideo === "function") {
+          ytPlayerObj.unMute();
+          ytPlayerObj.setVolume(100);
+          ytPlayerObj.playVideo();
+        } else {
+          const el = document.getElementById("ytPlayer");
+          if (el && el.contentWindow) {
+            el.contentWindow.postMessage('{"event":"command","func":"unMute","args":[]}', "*");
+            el.contentWindow.postMessage('{"event":"command","func":"setVolume","args":[100]}', "*");
+            el.contentWindow.postMessage('{"event":"command","func":"playVideo","args":[]}', "*");
+          }
+        }
+      }
+
+      // 2. INSTANT PLAY PAGKA-CLICK NG UNLOCK BUTTON SA PASSCODE GATE (032222 / 12345)
+      const prevUnlock111 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock111) prevUnlock111();
+        triggerYtPlay();
+        setTimeout(triggerYtPlay, 400);
+      };
+
+      // 3. AUTO-RESUME SA UNANG TAP/SCROLL KUNG NI-REFRESH ANG PAGE
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+        document.addEventListener(ev, triggerYtPlay, { once: true, capture: true });
+      });
+    })();
+  </script>
 </html>
