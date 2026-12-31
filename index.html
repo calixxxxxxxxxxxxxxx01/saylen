@@ -10457,4 +10457,141 @@
       margin-right: auto !important;
     }
   </style>
+  <style id="saylen-master-jeolee-hero-120">
+    /* 1. PANTAY SA GITNA NG PICTURE SA PC AT MOBILE */
+    @media (min-width: 861px) {
+      .hero-right-col { align-items: flex-end !important; }
+      #heroCardFrame, #heroRightDesc, .hero-right-col > div:last-child {
+        width: 345px !important;
+        max-width: 345px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      #heroRightDesc { text-align: center !important; }
+    }
+    @media (max-width: 860px) {
+      #heroCardFrame, #heroRightDesc, .hero-right-col > div:last-child {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        text-align: center !important;
+      }
+    }
+
+    /* 2. STEADY ELEMENTS (HINDI GUMAGALAW SA ENTRANCE: KICKER, PIC, AT BOTTOM ITALIC) */
+    #heroTopKicker, #heroBottomItalic, #heroCardFrame {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* 3. JEOLEE ENTRANCE ANIMATION (TANGING COUPLE NAME, CAPTION, AT 2 BUTTONS LANG ANG GUMAGALAW) */
+    @keyframes jeoleeNameRiseDesktop {
+      0% { opacity: 0; transform: scaleY(1.22) translate3d(0, 105%, 0); }
+      100% { opacity: 1; transform: scaleY(1.22) translate3d(0, 0, 0); }
+    }
+    @keyframes jeoleeNameRiseMobile {
+      0% { opacity: 0; transform: translate3d(0, 105%, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes jeoleeSoftRiseUp {
+      0% { opacity: 0; transform: translate3d(0, 26px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .jeolee-hero.prep-anim .giant-mask .hero-giant,
+    .jeolee-hero.prep-anim #heroRightDesc,
+    .jeolee-hero.prep-anim .hero-right-col > div:last-child {
+      opacity: 0 !important;
+      animation: none !important;
+    }
+
+    @media (min-width: 861px) {
+      .jeolee-hero.run-jeolee-anim .giant-mask .hero-giant {
+        animation: jeoleeNameRiseDesktop 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both !important;
+      }
+    }
+    @media (max-width: 860px) {
+      .jeolee-hero.run-jeolee-anim .giant-mask .hero-giant {
+        animation: jeoleeNameRiseMobile 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both !important;
+      }
+    }
+    .jeolee-hero.run-jeolee-anim #heroRightDesc {
+      animation: jeoleeSoftRiseUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both !important;
+    }
+    .jeolee-hero.run-jeolee-anim .hero-right-col > div:last-child {
+      animation: jeoleeSoftRiseUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both !important;
+    }
+
+    /* 4. SABAY AT SMOOTH NA SWIPE SA MOBILE & PC PARA SA BACKGROUND + PICTURE (WALANG BIGLANG SNAP) */
+    @keyframes gpuBgExit {
+      0% { opacity: 1; transform: scale(1.06) translate3d(0, 0, 0); }
+      100% { opacity: 0.25; transform: scale(1.06) translate3d(-32px, 0, 0); }
+    }
+    @keyframes gpuBgEnter {
+      0% { opacity: 0.25; transform: scale(1.06) translate3d(32px, 0, 0); }
+      100% { opacity: 1; transform: scale(1.06) translate3d(0, 0, 0); }
+    }
+    .rtl-exit #heroBgBlur {
+      animation: gpuBgExit 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+      transition: none !important;
+    }
+    .rtl-enter #heroBgBlur {
+      animation: gpuBgEnter 0.85s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+      transition: none !important;
+    }
+  </style>
+
+  <script id="saylen-master-jeolee-hero-script-120">
+    (function() {
+      // 1. ZERO-GLITCH INSTANT CACHE (I-APPLY AGAD BAGO PA LUMABAS ANG LUMANG DEFAULT TEXT)
+      try {
+        const last = JSON.parse(localStorage.getItem("saylen_last_hero") || "null");
+        if (last) {
+          if (last.media_url) {
+            const bg = document.getElementById("heroBgBlur");
+            const fr = document.getElementById("heroCardFrame");
+            if (bg) bg.style.backgroundImage = "url('" + last.media_url + "')";
+            if (fr) fr.innerHTML = '<img src="' + last.media_url + '" alt="Say&Len" />';
+          }
+          if (last.extra_text) document.getElementById("heroTopKicker").innerText = last.extra_text;
+          if (last.title) document.getElementById("heroBottomItalic").innerText = last.title;
+          if (last.content) document.getElementById("heroRightDesc").innerText = last.content;
+        }
+      } catch (e) {}
+
+      // 2. MALINIS NA SINGLE-TRIGGER JEOLEE ENTRANCE ANIMATION (COUPLE NAME, CAPTION, BUTTONS LANG)
+      window.triggerJeoleeHeroEntrance = function() {
+        const hero = document.getElementById("top");
+        if (!hero) return;
+        hero.classList.remove("run-jeolee-anim");
+        hero.classList.add("prep-anim");
+        void hero.offsetWidth;
+        requestAnimationFrame(() => {
+          hero.classList.remove("prep-anim");
+          hero.classList.add("run-jeolee-anim");
+        });
+      };
+
+      // Trigger agad pagkabukas/refresh ng page
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", window.triggerJeoleeHeroEntrance);
+      } else {
+        window.triggerJeoleeHeroEntrance();
+      }
+
+      // Trigger pagka-unlock ng gate (032222 / 12345)
+      const prevUnl120 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnl120) prevUnl120();
+        setTimeout(window.triggerJeoleeHeroEntrance, 60);
+      };
+
+      // Trigger pag bumalik sa pinakataas mula sa Back to Beginning o Story Reader
+      document.addEventListener("click", function(e) {
+        if (e.target.closest(".end-top-btn") || e.target.closest("a[href='#top']")) {
+          setTimeout(window.triggerJeoleeHeroEntrance, 420);
+        }
+      });
+    })();
+  </script>
 </html>
