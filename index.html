@@ -10691,4 +10691,91 @@
       }
     }
   </style>
+  <style id="saylen-jeolee-scroll-reveal-css">
+    /* JEOLEE 1-INCH STAGGERED SCROLL REVEAL (TEXT, HEADINGS, PICS, AT CARDS) */
+    .jl-reveal {
+      opacity: 0;
+      transform: translate3d(0, 38px, 0);
+      transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .jl-reveal.jl-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .jl-delay-1 { transition-delay: 0.12s; }
+    .jl-delay-2 { transition-delay: 0.24s; }
+    .jl-delay-3 { transition-delay: 0.36s; }
+  </style>
+
+  <script id="saylen-tab-color-and-scroll-reveal-script">
+    (function() {
+      // 1. AUTO-SYNC BROWSER TAB ICON (AV FAVICON: ARMY GREEN SA DARK MODE / ROSE PINK SA LIGHT MODE)
+      function syncBrowserTabFavicon() {
+        const mode = document.documentElement.getAttribute("data-theme") || "dark";
+        const bgColor = mode === "light" ? "#d95b87" : "#3b5442";
+        if (window._lastFavMode === mode) return;
+        window._lastFavMode = mode;
+
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 64;
+        const ctx = c.getContext("2d");
+        ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2);
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 24px Georgia, serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("AV", 32, 34);
+
+        const dataUrl = c.toDataURL("image/png");
+        document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+        const link = document.createElement("link");
+        link.rel = "icon";
+        link.type = "image/png";
+        link.href = dataUrl;
+        document.head.appendChild(link);
+      }
+
+      syncBrowserTabFavicon();
+      new MutationObserver(syncBrowserTabFavicon).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"]
+      });
+
+      // 2. JEOLEE 1-INCH DELAYED SCROLL REVEAL SA LAHAT NG TEXT, HEADINGS, PICS, AT CARDS
+      const scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("jl-visible");
+            scrollObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: "0px 0px -65px 0px" // ~1 inch mula sa ilalim ng screen bago lumabas!
+      });
+
+      function attachJeoleeScrollEffects() {
+        const targets = document.querySelectorAll(
+          ".chap .kicker, .chap h2, .chap p, .arch-outer, .since-stamp-circle, " +
+          ".story-card, .km-col-card, .tl-item, .note-card, .hl-grid, " +
+          ".time-banner h2, .time-box, .card-box, .forever-showcase h2, .forever-showcase p"
+        );
+
+        targets.forEach((el, idx) => {
+          if (el.dataset.jlBound) return;
+          el.dataset.jlBound = "1";
+          el.classList.add("jl-reveal");
+          const mod = idx % 3;
+          if (mod === 1) el.classList.add("jl-delay-1");
+          if (mod === 2) el.classList.add("jl-delay-2");
+          scrollObserver.observe(el);
+        });
+      }
+
+      attachJeoleeScrollEffects();
+      setInterval(attachJeoleeScrollEffects, 1200);
+    })();
+  </script>
 </html>
