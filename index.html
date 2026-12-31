@@ -10210,4 +10210,251 @@
       });
     })();
   </script>
+  <style id="saylen-pc-align-mobile-60fps-entrance-116a">
+    /* 1. PANTAY NA CAPTION & BUTTONS SA ILALIM NG PORTRAIT PICTURE SA PC (IMAGE_EAE4H4) */
+    @media (min-width: 861px) {
+      .hero-right-col {
+        align-items: flex-end !important;
+      }
+      .hero-card-frame {
+        width: 345px !important;
+        max-width: 345px !important;
+        height: 370px !important;
+        max-height: 370px !important;
+        margin: 0 0 1.15rem 0 !important;
+      }
+      .hero-copy {
+        width: 345px !important;
+        max-width: 345px !important;
+        margin: 0 0 1.15rem 0 !important;
+        text-align: left !important;
+      }
+      .hero-right-col > div:last-child {
+        width: 345px !important;
+        margin: 0 !important;
+        justify-content: flex-start !important;
+      }
+    }
+
+    /* 2. ZERO-LAG 60FPS MOBILE NEXT-PIC TRANSITION (WALANG LAG SA CELLPHONE) */
+    @media (max-width: 860px) {
+      #heroBgBlur {
+        filter: blur(8px) brightness(0.52) !important;
+        transition: opacity 0.4s ease !important;
+        animation: none !important;
+      }
+      .rtl-exit #heroTopKicker,
+      .rtl-exit #heroBottomItalic,
+      .rtl-exit #heroCardFrame,
+      .rtl-exit #heroRightDesc {
+        animation: none !important;
+        opacity: 0 !important;
+        transform: translate3d(-18px, 0, 0) !important;
+        transition: opacity 0.25s ease, transform 0.25s ease !important;
+      }
+      .rtl-enter #heroTopKicker,
+      .rtl-enter #heroBottomItalic,
+      .rtl-enter #heroCardFrame,
+      .rtl-enter #heroRightDesc {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: translate3d(0, 0, 0) !important;
+        transition: opacity 0.35s ease, transform 0.35s ease !important;
+      }
+    }
+
+    /* 3. REPLAYABLE JEOLEE ENTRANCE ANIMATION SA HERO (IMAGE_FDIOUQ -> IMAGE_IB7ULX) */
+    .jeolee-hero.replay-anim .giant-mask .hero-giant {
+      animation: none !important;
+    }
+    .jeolee-hero.do-entrance .giant-mask .hero-giant {
+      animation: maskedRiseDesktop 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both !important;
+    }
+    @media (max-width: 860px) {
+      .jeolee-hero.do-entrance .giant-mask .hero-giant {
+        animation: maskedRiseMobile 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both !important;
+      }
+    }
+    .jeolee-hero.do-entrance #heroRightDesc {
+      animation: emergeUpSoft 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both !important;
+    }
+    .jeolee-hero.do-entrance .hero-right-col > div:last-child {
+      animation: emergeUpSoft 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both !important;
+    }
+  </style>
+  <script id="saylen-intro-and-yt-api-116b">
+    (function() {
+      // 1. JEOLEE LOADING INTRO + REPLAYABLE HERO ENTRANCE ANIMATION
+      window.playJeoleeHeroIntro = function(withLoader) {
+        const loader = document.getElementById("jeoleeLoader");
+        const hero = document.getElementById("top");
+        if (!hero) return;
+
+        function startHeroReveal() {
+          hero.classList.remove("do-entrance");
+          hero.classList.add("replay-anim");
+          void hero.offsetWidth;
+          hero.classList.remove("replay-anim");
+          hero.classList.add("do-entrance");
+        }
+
+        if (withLoader && loader) {
+          loader.classList.add("active");
+          setTimeout(() => {
+            loader.classList.remove("active");
+            startHeroReveal();
+          }, 750);
+        } else {
+          startHeroReveal();
+        }
+      };
+
+      // Trigger intro animation pagka-load, pagka-close ng Story Reader, o pagka-click ng Back to Beginning
+      window.addEventListener("load", () => window.playJeoleeHeroIntro(true));
+
+      const origCloseReader = window.closeStoryReader;
+      window.closeStoryReader = function(skipScroll) {
+        if (origCloseReader) origCloseReader(skipScroll);
+        if (!skipScroll) setTimeout(() => window.playJeoleeHeroIntro(false), 120);
+      };
+
+      document.addEventListener("click", function(e) {
+        if (e.target.closest(".end-top-btn") || e.target.closest("a[href='#top']")) {
+          setTimeout(() => window.playJeoleeHeroIntro(false), 450);
+        }
+      });
+
+      // 2. 100% WORKING YOUTUBE IFRAME API AUTOPLAY ON UNLOCK
+      const API_URL = ["https:", "", "https://youtube.com", "iframe_api"].join("/");
+      const TRACK_ID = "x8T_y7l3t9w";
+      let ytPlayer = null;
+      let ytReady = false;
+
+      if (!document.querySelector('script[src*="iframe_api"]')) {
+        const s = document.createElement("script");
+        s.src = API_URL;
+        document.head.appendChild(s);
+      }
+
+      const oldBox = document.getElementById("ytPlayer");
+      if (oldBox && oldBox.tagName === "IFRAME") {
+        const holder = document.createElement("div");
+        holder.id = "ytPlayer";
+        oldBox.replaceWith(holder);
+      }
+
+      window.onYouTubeIframeAPIReady = function() {
+        if (!document.getElementById("ytPlayer")) return;
+        ytPlayer = new YT.Player("ytPlayer", {
+          height: "125",
+          width: "100%",
+          videoId: TRACK_ID,
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            loop: 1,
+            playlist: TRACK_ID,
+            playsinline: 1,
+            controls: 1,
+            rel: 0
+          },
+          events: {
+            onReady: function(e) {
+              ytReady = true;
+              const tEl = document.getElementById("trackTitle");
+              if (tEl) tEl.innerText = "Palagi — TJ Monterde";
+              e.target.playVideo();
+            },
+            onStateChange: function(e) {
+              const disc = document.getElementById("vinylDisc");
+              if (e.data === 1 && disc) disc.classList.add("playing");
+              if (e.data === 2 && disc) disc.classList.remove("playing");
+            }
+          }
+        });
+      };
+
+      function startAudioWithSound() {
+        const disc = document.getElementById("vinylDisc");
+        if (disc) disc.classList.add("playing");
+        if (ytReady && ytPlayer && typeof ytPlayer.playVideo === "function") {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+          ytPlayer.playVideo();
+        }
+      }
+
+      // Hook sa Unlock button (032222 / 12345): Intro animation + Music Autoplay!
+      const prevUnlock116 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock116) prevUnlock116();
+        startAudioWithSound();
+        window.playJeoleeHeroIntro(true);
+      };
+
+      // Auto-unmute sa unang tap/click sa page pag nag-refresh (F5)
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+        document.addEventListener(ev, startAudioWithSound, { once: true, capture: true });
+      });
+    })();
+  </script>
+  <style id="saylen-pixel-perfect-right-col-117">
+    /* PIXEL-PERFECT ALIGNMENT NG PICTURE, CAPTION, BUTTONS, AT DOTS SA PC (IMAGE_MVHS4U) */
+    @media (min-width: 861px) {
+      #heroCardFrame {
+        width: 345px !important;
+        max-width: 345px !important;
+        box-sizing: border-box !important;
+        margin: 0 0 1.05rem 0 !important;
+      }
+      #heroRightDesc {
+        width: 345px !important;
+        max-width: 345px !important;
+        box-sizing: border-box !important;
+        margin: 0 0 1.1rem 0 !important;
+        word-break: break-word !important;
+      }
+      .hero-right-col > div:last-child {
+        width: 345px !important;
+        max-width: 345px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        gap: 0.55rem !important;
+        margin: 0 !important;
+      }
+      .hero-right-col > div:last-child button {
+        flex: 1 1 0 !important;
+        padding: 0.78rem 0.6rem !important;
+        font-size: 0.62rem !important;
+        letter-spacing: 0.18em !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+      }
+      /* IPANTAY DIN ANG PAGINATION DOTS SA KANANG GILID NG PICTURE */
+      #heroDotsNav {
+        right: 4.5% !important;
+        bottom: 1.5rem !important;
+        padding-right: 0 !important;
+      }
+    }
+  </style>
+  <style id="saylen-justify-hero-caption-118">
+    /* GAWING PANTAY NA PANTAY ANG TEXT BLOCK SA KALIWA AT KANANG EDGE NG PICTURE */
+    #heroRightDesc {
+      text-align: justify !important;
+      text-align-last: left !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
+      hyphens: auto !important;
+    }
+  </style>
+  <style id="saylen-center-hero-caption-119">
+    /* IGITNA ANG CAPTION TEXT SA ILALIM NG PICTURE PARA PANTAY SA CENTER */
+    #heroRightDesc {
+      text-align: center !important;
+      text-align-last: center !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+  </style>
 </html>
