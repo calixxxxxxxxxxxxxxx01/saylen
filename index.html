@@ -10134,4 +10134,80 @@
       });
     })();
   </script>
+  <script id="saylen-true-instant-player-115">
+    (function() {
+      // Embeddable Official Audio / Lyric Track (hindi naka-block sa .pages.dev!)
+      const EMBED_OK_ID = "x8T_y7l3t9w";
+
+      // 1. I-load ang Official YouTube IFrame API
+      if (!window.YT) {
+        const tag = document.createElement("script");
+        tag.src = "https://youtube.com";
+        document.head.appendChild(tag);
+      }
+
+      let playerObj = null;
+      let isReady = false;
+
+      // Palitan ang lumang iframe ng malinis na container para sa YT.Player
+      const oldIframe = document.getElementById("ytPlayer");
+      if (oldIframe) {
+        const div = document.createElement("div");
+        div.id = "ytPlayer";
+        oldIframe.replaceWith(div);
+      }
+
+      window.onYouTubeIframeAPIReady = function() {
+        playerObj = new YT.Player("ytPlayer", {
+          height: "125",
+          width: "100%",
+          videoId: EMBED_OK_ID,
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            loop: 1,
+            playlist: EMBED_OK_ID,
+            playsinline: 1,
+            controls: 1,
+            rel: 0
+          },
+          events: {
+            onReady: function(e) {
+              isReady = true;
+              const titleEl = document.getElementById("trackTitle") || document.getElementById("now-playing");
+              if (titleEl) titleEl.innerText = "Palagi — TJ Monterde";
+              e.target.playVideo();
+            },
+            onStateChange: function(e) {
+              const disc = document.getElementById("vinylDisc") || document.getElementById("vinylBtn");
+              if (e.data === 1 && disc) disc.classList.add("playing");
+              if (e.data === 2 && disc) disc.classList.remove("playing");
+            }
+          }
+        });
+      };
+
+      // 2. Diretsong command sa YT.Player pagka-click ng Unlock (walang iframe reload!)
+      function playWithSoundNow() {
+        const disc = document.getElementById("vinylDisc") || document.getElementById("vinylBtn");
+        if (disc) disc.classList.add("playing");
+        if (isReady && playerObj && typeof playerObj.playVideo === "function") {
+          playerObj.unMute();
+          playerObj.setVolume(100);
+          playerObj.playVideo();
+        }
+      }
+
+      const prevUnlock = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock) prevUnlock();
+        playWithSoundNow();
+      };
+
+      // 3. Auto-unmute sa unang tap/click sa screen kung ni-refresh (F5)
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+        document.addEventListener(ev, playWithSoundNow, { once: true, capture: true });
+      });
+    })();
+  </script>
 </html>
