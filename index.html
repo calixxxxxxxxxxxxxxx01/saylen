@@ -461,7 +461,7 @@
     let mediaRecorder = null;
     let recordedChunks = [];
     let recordedBlob = null;
-    let playlistSongs = [{ title: "Palagi - TJ Monterde", ytId: "2i2khp_npdE" }];
+    let playlistSongs = [{ title: "Palagi - TJ Monterde", ytId: "fu9yk7gCTbc" }];
     let currentSongIdx = 0;
     let heroSlides = [];
     let heroIdx = 0;
@@ -827,7 +827,7 @@
 
       // Music Playlist & GC Chat
       const savedSongs = items.filter(i => i.category === "song").map(s => ({ id: s.id, title: s.title, ytId: s.extra_text }));
-      playlistSongs = [{ title: "Palagi - TJ Monterde", ytId: "2i2khp_npdE" }, ...savedSongs];
+      playlistSongs = [{ title: "Palagi - TJ Monterde", ytId: "fu9yk7gCTbc" }, ...savedSongs];
       document.getElementById("list-song").innerHTML = playlistSongs.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-secondary);padding:0.3rem 0.6rem;border-radius:8px;font-size:0.74rem;"><span style="cursor:pointer;" onclick="playTrack('${s.ytId}','${s.title}',true)">▶️ ${s.title}</span>${s.id && isAdmin ? `<button type="button" class="btn-pill" onclick="delItem('${s.id}')">✕</button>` : ""}</div>`).join("");
 
       const chats = items.filter(i => i.category === "chat").reverse();
@@ -836,7 +836,7 @@
         : chats.map(c => `<div class="chat-msg"><div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--accent-bright);font-weight:700;margin-bottom:0.2rem;"><span>${c.title}</span>${isAdmin ? `<button type="button" style="background:none;border:none;color:#e57373;font-size:0.7rem;" onclick="delItem('${c.id}')">✕</button>` : ""}</div><div>${c.content}</div></div>`).join("");
     }
 
-    playTrack("2i2khp_npdE", "Palagi - TJ Monterde", false);
+    playTrack("fu9yk7gCTbc", "Palagi - TJ Monterde", false);
   </script>
 </body>
   <style id="saylen-glass-upgrade">
@@ -9818,6 +9818,58 @@
             document.addEventListener(ev, enableAudio, { once: true, capture: true });
           });
         }
+      });
+    })();
+  </script>
+  <script src="https://youtube.com"></script>
+  <script id="saylen-yt-api-autoplay-109">
+    (function() {
+      let ytApiPlayer = null;
+      let ytReady = false;
+
+      window.onYouTubeIframeAPIReady = function() {
+        const iframe = document.getElementById("ytPlayer");
+        if (!iframe) return;
+        ytApiPlayer = new YT.Player("ytPlayer", {
+          events: {
+            onReady: function(e) {
+              ytReady = true;
+              const isUnlocked = sessionStorage.getItem("saylen_unlocked") === "1";
+              if (isUnlocked) {
+                e.target.unMute();
+                e.target.setVolume(100);
+                e.target.playVideo();
+                document.getElementById("vinylDisc")?.classList.add("playing");
+              }
+            },
+            onStateChange: function(e) {
+              const disc = document.getElementById("vinylDisc");
+              if (e.data === 1 && disc) disc.classList.add("playing");
+              if (e.data === 2 && disc) disc.classList.remove("playing");
+            }
+          }
+        });
+      };
+
+      // Instant play + unmute pagka-click ng Unlock button (032222 / 12345) o unang tap sa screen
+      function startMusicWithSound() {
+        const disc = document.getElementById("vinylDisc");
+        if (ytReady && ytApiPlayer && typeof ytApiPlayer.playVideo === "function") {
+          ytApiPlayer.unMute();
+          ytApiPlayer.setVolume(100);
+          ytApiPlayer.playVideo();
+          if (disc) disc.classList.add("playing");
+        }
+      }
+
+      const prevUnlock109 = window.unlockGate;
+      window.unlockGate = function() {
+        if (prevUnlock109) prevUnlock109();
+        startMusicWithSound();
+      };
+
+      ["pointerdown", "touchstart", "click"].forEach(evt => {
+        document.addEventListener(evt, startMusicWithSound, { once: true, capture: true });
       });
     })();
   </script>
