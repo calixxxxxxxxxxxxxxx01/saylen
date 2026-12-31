@@ -10594,4 +10594,101 @@
       });
     })();
   </script>
+  <script id="saylen-permanent-default-pink-121">
+    (function() {
+      const mode = localStorage.getItem("saylen_final_theme") || "light";
+      document.documentElement.setAttribute("data-theme", mode);
+      const tBtn = document.getElementById("themeBtn");
+      if (tBtn) tBtn.innerText = mode === "light" ? "🌙" : "☀️";
+
+      window.toggleTheme = function() {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        const next = cur === "light" ? "dark" : "light";
+        localStorage.setItem("saylen_final_theme", next);
+        document.documentElement.setAttribute("data-theme", next);
+        if (tBtn) tBtn.innerText = next === "light" ? "🌙" : "☀️";
+      };
+    })();
+  </script>
+  <style id="saylen-restore-good-caption-button-pos-122">
+    /* IBALIK ANG MAGANDANG LEFT-SHIFTED POSITION NG CAPTION AT DALAWANG BUTTONS SA PC */
+    @media (min-width: 861px) {
+      #heroRightDesc {
+        width: 410px !important;
+        max-width: 410px !important;
+        margin: 1rem 75px 1.25rem 0 !important;
+        text-align: left !important;
+        text-align-last: left !important;
+      }
+      .hero-right-col > div:last-child {
+        width: 410px !important;
+        max-width: 410px !important;
+        margin: 0 75px 0 0 !important;
+        justify-content: flex-start !important;
+      }
+    }
+  </style>
+  <style id="saylen-restore-exact-yftcfo-123">
+    /* EKSAKTONG LAYOUT NG IMAGE_YFTCFO: CENTERED CAPTION AT PANTAY SA ILALIM NG PICTURE */
+    @media (min-width: 861px) {
+      #heroRightDesc {
+        width: 345px !important;
+        max-width: 345px !important;
+        margin: 1rem 0 1.15rem 0 !important;
+        text-align: center !important;
+        text-align-last: center !important;
+      }
+      .hero-right-col > div:last-child {
+        width: 345px !important;
+        max-width: 345px !important;
+        margin: 0 !important;
+        display: flex !important;
+        gap: 0.65rem !important;
+        justify-content: center !important;
+      }
+    }
+  </style>
+  <style id="saylen-exact-2nd-pic-nwil-124">
+    /* EKSAKTONG 1:1 MATCH NG 2ND PIC (IMAGE_NWIL-H) */
+    @media (min-width: 861px) {
+      #heroCardFrame {
+        width: 340px !important;
+        max-width: 340px !important;
+        height: 365px !important;
+        max-height: 365px !important;
+        margin: 0 28px 1.1rem 0 !important;
+      }
+      #heroRightDesc {
+        width: 395px !important;
+        max-width: 395px !important;
+        margin: 0 0 1.15rem 0 !important;
+        text-align: left !important;
+        text-align-last: left !important;
+        font-size: 0.94rem !important;
+        line-height: 1.6 !important;
+      }
+      .hero-right-col > div:last-child {
+        width: 395px !important;
+        max-width: 395px !important;
+        margin: 0 !important;
+        display: flex !important;
+        gap: 0.65rem !important;
+        justify-content: flex-start !important;
+      }
+      .hero-right-col > div:last-child button {
+        flex: 0 0 auto !important;
+        padding: 0.82rem 1.75rem !important;
+        font-size: 0.68rem !important;
+        letter-spacing: 0.22em !important;
+      }
+    }
+  </style>
+  <style id="saylen-center-caption-keep-buttons-125">
+    @media (min-width: 861px) {
+      #heroRightDesc {
+        text-align: center !important;
+        text-align-last: center !important;
+      }
+    }
+  </style>
 </html>
