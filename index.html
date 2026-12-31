@@ -366,7 +366,7 @@
       <button type="button" class="btn-pill" onclick="nextSong()">Next ⏭</button>
     </div>
     <div style="width:100%; height:155px; border-radius:12px; overflow:hidden; margin-bottom:0.5rem;">
-      <iframe id="yt-iframe" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      <iframe id="ytPlayer" width="100%" height="125" src="https://youtube.com" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     </div>
     <div id="list-song" style="max-height:100px; overflow-y:auto; display:flex; flex-direction:column; gap:0.3rem; margin-bottom:0.5rem;"></div>
     <div class="admin-only" style="width:100%;">
@@ -9851,7 +9851,7 @@
         });
       };
 
-      // Instant play + unmute pagka-click ng Unlock button (032222 / 12345) o unang tap sa screen
+      // Instant play + unmute pagka-click ng Unlock button (2022say&len2203 / 12345) o unang tap sa screen
       function startMusicWithSound() {
         const disc = document.getElementById("vinylDisc");
         if (ytReady && ytApiPlayer && typeof ytApiPlayer.playVideo === "function") {
@@ -9917,7 +9917,7 @@
         }, 600);
       }
 
-      // 1. PAGKA-CLICK NG UNLOCK BUTTON (032222 / 12345): INSTANT UNMUTED AUTOPLAY SA LOOB NG CLICK GESTURE!
+      // 1. PAGKA-CLICK NG UNLOCK BUTTON (2022say&len2203 / 12345): INSTANT UNMUTED AUTOPLAY SA LOOB NG CLICK GESTURE!
       document.addEventListener("click", function(e) {
         const gate = document.getElementById("lockGate");
         if (gate && gate.contains(e.target) && e.target.closest("button")) {
@@ -10065,7 +10065,7 @@
         }
       }
 
-      // 2. INSTANT PLAY PAGKA-CLICK NG UNLOCK BUTTON SA PASSCODE GATE (032222 / 12345)
+      // 2. INSTANT PLAY PAGKA-CLICK NG UNLOCK BUTTON SA PASSCODE GATE (2022say&len2203 / 12345)
       const prevUnlock111 = window.unlockGate;
       window.unlockGate = function() {
         if (prevUnlock111) prevUnlock111();
